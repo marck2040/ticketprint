@@ -19,6 +19,7 @@ jobs:
       - run: cargo doc --workspace --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
+      - run: cargo publish --workspace --dry-run
       - run: cargo build --example prueba_q22 --release
       - uses: actions/upload-artifact@v4
         with:
