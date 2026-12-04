@@ -46,3 +46,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@1.82
       - run: cargo check -p ticketprint --all-targets
+
+  # Igual que docs.rs: nightly, target de Windows y `--cfg docsrs` solo para rustdoc.
+  docsrs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: x86_64-pc-windows-msvc
+      - run: cargo doc --workspace --no-deps --target x86_64-pc-windows-msvc
+        env:
+          DOCS_RS: "1"
+          RUSTDOCFLAGS: --cfg docsrs

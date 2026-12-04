@@ -1,6 +1,6 @@
 {
   "name": "tauri-plugin-ticketprint-api",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript bindings for tauri-plugin-ticketprint: print receipts on Windows with GDI or ESC/POS.",
   "license": "MIT OR Apache-2.0",
   "author": "Mario Perla",

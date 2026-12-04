@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.1.0 (sin publicar)
+## 0.1.0 (2026-12-04)
 
 Primera versión.
 
@@ -15,7 +15,12 @@ Primera versión.
   (camelCase), para usarlos desde Tauri.
 - Probado en SAT Q22 (80 mm, 203 DPI).
 
-## tauri-plugin-ticketprint 0.1.0 (sin publicar)
+## tauri-plugin-ticketprint 0.1.1
+
+- Corrige la compilación de la documentación en docs.rs: ya no se pasa `--cfg docsrs` a `rustc`
+  para todas las dependencias (rompía `web-time`, una dependencia de Tauri).
+
+## tauri-plugin-ticketprint 0.1.0 (2026-12-04)
 
 - Plugin de Tauri 2 con los comandos `list_printers`, `default_printer`, `printer_info`, `print`,
   `print_escpos` y `send_raw`, que corren en un hilo aparte.
