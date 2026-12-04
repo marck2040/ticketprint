@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ES2020",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "declaration": true,
+    "outDir": "dist-js",
+    "rootDir": "guest-js",
+    "skipLibCheck": true
+  },
+  "include": ["guest-js"]
+}

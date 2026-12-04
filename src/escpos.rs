@@ -4,20 +4,23 @@
 
 use crate::doc::{Align, Ecc, Item, Ticket};
 use crate::qr::{QrMatrix, QUIET_ZONE};
+use serde::{Deserialize, Serialize};
 
 const ESC: u8 = 0x1B;
 const GS: u8 = 0x1D;
 
 /// Página de códigos para acentos y ñ. El número de `ESC t` es el habitual en impresoras
 /// compatibles con Epson; si una impresora usa otro, se cambia en [`EscPosOptions::codepage_cmd`].
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum CodePage {
     /// PC850 (Multilingual Latin 1). `ESC t 2`.
     Pc850,
 }
 
 /// Opciones del backend ESC/POS.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
 pub struct EscPosOptions {
     /// Caracteres por línea con la fuente A. 48 en papel de 80 mm, 32 en 58 mm.
     pub cols: usize,

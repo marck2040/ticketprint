@@ -1,0 +1,15 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = """
+Permite listar impresoras, leer sus datos e imprimir tickets por GDI o ESC/POS.
+No incluye `send_raw`, que manda bytes sin revisar a la impresora: agrégalo aparte con
+`ticketprint:allow-send-raw` si lo necesitas.
+"""
+permissions = [
+    "allow-list-printers",
+    "allow-default-printer",
+    "allow-printer-info",
+    "allow-print",
+    "allow-print-escpos",
+]

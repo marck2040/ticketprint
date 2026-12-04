@@ -1,0 +1,31 @@
+[package]
+name = "tauri-plugin-ticketprint"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+authors = ["Mario Perla"]
+description = "Tauri 2 plugin to print receipts (80/58 mm thermal tickets) on Windows with GDI or ESC/POS through ticketprint. Long tickets are never cut."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/marck2040/ticketprint"
+documentation = "https://docs.rs/tauri-plugin-ticketprint"
+readme = "README.md"
+keywords = ["tauri-plugin", "printing", "receipt", "gdi", "escpos"]
+categories = ["os::windows-apis", "gui"]
+links = "tauri-plugin-ticketprint"
+include = ["src/**/*", "build.rs", "permissions/**/*", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE"]
+
+[package.metadata.docs.rs]
+default-target = "x86_64-pc-windows-msvc"
+targets = ["x86_64-pc-windows-msvc"]
+rustc-args = ["--cfg", "docsrs"]
+
+[dependencies]
+ticketprint = { version = "0.1.0", path = ".." }
+tauri = { version = "2", default-features = false }
+serde = { version = "1", features = ["derive"] }
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dev-dependencies]
+serde_json = "1"

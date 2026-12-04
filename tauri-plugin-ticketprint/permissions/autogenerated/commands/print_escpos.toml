@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-print-escpos"
+description = "Enables the print_escpos command without any pre-configured scope."
+commands.allow = ["print_escpos"]
+
+[[permission]]
+identifier = "deny-print-escpos"
+description = "Denies the print_escpos command without any pre-configured scope."
+commands.deny = ["print_escpos"]

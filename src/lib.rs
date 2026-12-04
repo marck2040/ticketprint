@@ -22,6 +22,8 @@
 
 #![warn(missing_docs)]
 
+use serde::{Deserialize, Serialize};
+
 mod doc;
 mod error;
 pub mod escpos;
@@ -36,7 +38,8 @@ pub use escpos::EscPosOptions;
 pub use layout::DEFAULT_FONT;
 
 /// Cómo se decide el alto de la página en GDI.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub enum HeightStrategy {
     /// Prueba alto dinámico, luego papel largo y al final paginación.
     #[default]
@@ -50,7 +53,8 @@ pub enum HeightStrategy {
 }
 
 /// Opciones de impresión GDI. Se construyen con `PrintOptions::default()` y los métodos encadenados.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
 pub struct PrintOptions {
     /// Nombre del trabajo en la cola de impresión de Windows.
     pub job_name: String,
@@ -102,7 +106,8 @@ impl PrintOptions {
 }
 
 /// Qué pasó al imprimir. Sirve para diagnosticar drivers.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PrintReport {
     /// Resolución del dispositivo (x, y).
     pub dpi: (i32, i32),
@@ -125,7 +130,8 @@ pub struct PrintReport {
 }
 
 /// Un tamaño de papel que ofrece el driver.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PaperForm {
     /// Identificador del papel (`dmPaperSize`).
     pub id: u16,
@@ -138,7 +144,8 @@ pub struct PaperForm {
 }
 
 /// Datos de la impresora tal como los reporta su driver.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct PrinterInfo {
     /// Nombre de la impresora.
     pub name: String,
@@ -262,6 +269,17 @@ mod tests {
         // Y vuelve a JSON sin perder nada.
         let again: Ticket = serde_json::from_str(&serde_json::to_string(&t).unwrap()).unwrap();
         assert_eq!(again, t);
+    }
+
+    #[test]
+    fn opciones_desde_json() {
+        let o: PrintOptions = serde_json::from_str(r#"{ "strategy": "longPaper", "printableWidthMm": 70 }"#).unwrap();
+        assert_eq!(o.strategy, HeightStrategy::LongPaper);
+        assert_eq!(o.printable_width_mm, Some(70.0));
+        assert_eq!(o.job_name, "Ticket");
+        let e: EscPosOptions = serde_json::from_str(r#"{ "cols": 32 }"#).unwrap();
+        assert_eq!(e.cols, 32);
+        assert_eq!(e.codepage_cmd, 2);
     }
 }
 

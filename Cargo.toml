@@ -1,3 +1,6 @@
+[workspace]
+members = [".", "tauri-plugin-ticketprint"]
+
 [package]
 name = "ticketprint"
 version = "0.1.0"

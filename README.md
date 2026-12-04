@@ -59,7 +59,10 @@ Otras funciones:
 
 ## Desde Tauri
 
-El ticket se puede mandar como JSON desde el frontend:
+La forma más simple es el plugin [`tauri-plugin-ticketprint`](tauri-plugin-ticketprint/README.md),
+que está en este mismo repositorio y trae los comandos, los permisos y los tipos de TypeScript.
+
+Si prefieres tu propio comando, el ticket se puede mandar como JSON desde el frontend:
 
 ```json
 {
