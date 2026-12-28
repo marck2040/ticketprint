@@ -7,6 +7,7 @@
 
 use crate::doc::{Align, Item, Style, Ticket};
 use crate::error::Result;
+use crate::image::Bitmap;
 use crate::qr::{QrMatrix, QUIET_ZONE};
 
 /// Fuente que se usa si ni el ticket ni el estilo dicen otra. Monoespaciada para que las columnas
@@ -41,7 +42,7 @@ pub enum DrawOp {
         /// Fuente.
         font: FontKey,
     },
-    /// Rectángulo negro relleno (módulos del QR).
+    /// Rectángulo negro relleno (módulos del QR y puntos de una imagen).
     Rect {
         /// Borde izquierdo en puntos.
         x: i32,
@@ -54,7 +55,8 @@ pub enum DrawOp {
     },
 }
 
-/// Un bloque es la unidad que nunca se parte entre páginas: una línea de texto, una fila o un QR.
+/// Un bloque es la unidad que nunca se parte entre páginas: una línea de texto, una fila, un QR o una
+/// imagen.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Block {
     /// Posición vertical del bloque en el ticket, en puntos.
@@ -339,6 +341,26 @@ pub fn layout(ticket: &Ticket, m: &mut dyn Measurer) -> Result<Layout> {
                     .collect();
                 push(&mut blocks, side, ops);
             }
+            Item::Image {
+                width_px,
+                bits,
+                width_mm,
+                align,
+            } => {
+                let img = Bitmap::new(*width_px, bits)?;
+                let size = img.scaled(mm_to_px(*width_mm, cx.dpi_x).min(cx.width), cx.dpi_y as f64 / cx.dpi_x as f64);
+                let x0 = match align {
+                    Align::Left => 0,
+                    Align::Center => (cx.width - size.0) / 2,
+                    Align::Right => cx.width - size.0,
+                };
+                let ops = img
+                    .runs(size)
+                    .into_iter()
+                    .map(|(x, y, w, h)| DrawOp::Rect { x: x0 + x, y, w, h })
+                    .collect();
+                push(&mut blocks, size.1, ops);
+            }
             Item::Cut => cut = true,
         }
     }
@@ -458,6 +480,34 @@ pub(crate) mod tests {
         }
         // Nunca agranda el ancho del driver.
         assert_eq!(WidthLimit::new(&mut fake, 9999).printable_width(), 576);
+    }
+
+    #[test]
+    fn imagen_centrada_y_proporcional() {
+        // 16 x 8 puntos, toda negra: a 20 mm de ancho mide 10 mm de alto.
+        let l = layout(&Ticket::new().image(16, vec![0xFF; 16], 20.0), &mut FakeThermal).unwrap();
+        assert_eq!(l.height, 80);
+        assert_eq!(
+            l.blocks[0].ops,
+            vec![DrawOp::Rect {
+                x: 208,
+                y: 0,
+                w: 160,
+                h: 80
+            }]
+        );
+        // Más ancha que el papel: se reduce al ancho imprimible.
+        let l = layout(&Ticket::new().image(16, vec![0xFF; 16], 200.0), &mut FakeThermal).unwrap();
+        assert_eq!(
+            l.blocks[0].ops,
+            vec![DrawOp::Rect {
+                x: 0,
+                y: 0,
+                w: 576,
+                h: 288
+            }]
+        );
+        assert!(layout(&Ticket::new().image(16, vec![0xFF; 3], 20.0), &mut FakeThermal).is_err());
     }
 
     #[test]

@@ -23,6 +23,8 @@ export type Item =
   | { type: 'separator'; char?: string }
   | { type: 'feed'; mm: number }
   | { type: 'qr'; data: string; sizeMm: number; ecc?: Ecc; align?: Align }
+  /** Un bit por punto: filas de ceil(widthPx / 8) bytes, 1 es negro, en base64. */
+  | { type: 'image'; widthPx: number; bits: string; widthMm: number; align?: Align }
   | { type: 'cut' }
 
 export interface Ticket {

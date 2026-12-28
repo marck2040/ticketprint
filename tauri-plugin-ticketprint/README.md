@@ -14,7 +14,7 @@ En `src-tauri/Cargo.toml`:
 
 ```toml
 [dependencies]
-tauri-plugin-ticketprint = "0.1"
+tauri-plugin-ticketprint = "0.2"
 ```
 
 En `src-tauri/src/lib.rs`:

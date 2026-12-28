@@ -1,6 +1,6 @@
 [package]
 name = "tauri-plugin-ticketprint"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.92"
 authors = ["Mario Perla"]
@@ -19,7 +19,7 @@ default-target = "x86_64-pc-windows-msvc"
 targets = ["x86_64-pc-windows-msvc"]
 
 [dependencies]
-ticketprint = { version = "0.1.0", path = ".." }
+ticketprint = { version = "0.2.0", path = ".." }
 tauri = { version = "2", default-features = false }
 serde = { version = "1", features = ["derive"] }
 

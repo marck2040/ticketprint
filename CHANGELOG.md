@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.2.0 (sin publicar)
+
+- Nuevo elemento `Item::Image` (`{ "type": "image" }` en JSON): imagen de un bit por punto, por ejemplo un logo,
+  en GDI y en ESC/POS (`GS v 0`). El crate no abre PNG ni JPG: recibe los bits ya convertidos.
+- `tauri-plugin-ticketprint` 0.2.0 usa esta versión y agrega el tipo `image` en TypeScript.
+
 ## 0.1.0 (2026-12-04)
 
 Primera versión.

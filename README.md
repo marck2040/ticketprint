@@ -19,7 +19,7 @@ Probado en una SAT Q22 (80 mm, 203 DPI) con tickets de más de un metro.
 
 ```toml
 [dependencies]
-ticketprint = "0.1"
+ticketprint = "0.2"
 ```
 
 Funciona solo en Windows. En otros sistemas compila, pero las funciones de impresión devuelven

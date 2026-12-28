@@ -3,6 +3,7 @@
 //! de Windows (ver `print_escpos`), en la misma cola del driver instalado.
 
 use crate::doc::{Align, Ecc, Item, Ticket};
+use crate::image::Bitmap;
 use crate::qr::{QrMatrix, QUIET_ZONE};
 use serde::{Deserialize, Serialize};
 
@@ -236,6 +237,31 @@ pub fn encode(ticket: &Ticket, opt: &EscPosOptions) -> crate::Result<Vec<u8>> {
                 out.push(b'\n');
                 align_cmd(&mut out, Align::Left);
             }
+            Item::Image {
+                width_px,
+                bits,
+                width_mm,
+                align,
+            } => {
+                let img = Bitmap::new(*width_px, bits)?;
+                // 12 puntos por carácter de la fuente A: el ancho del cabezal.
+                let size = img.scaled(((width_mm * opt.dots_per_mm).round() as i32).min(opt.cols as i32 * 12), 1.0);
+                let stride = (size.0 as usize).div_ceil(8);
+                align_cmd(&mut out, *align);
+                // Por franjas, para no llenar la memoria de la impresora.
+                for top in (0..size.1).step_by(128) {
+                    let rows = (size.1 - top).min(128);
+                    out.extend([GS, b'v', b'0', 0, (stride % 256) as u8, (stride / 256) as u8, rows as u8, 0]);
+                    for y in top..top + rows {
+                        let mut line = vec![0u8; stride];
+                        for x in (0..size.0).filter(|x| img.black(*x, y, size)) {
+                            line[x as usize / 8] |= 0x80 >> (x % 8);
+                        }
+                        out.extend(line);
+                    }
+                }
+                align_cmd(&mut out, Align::Left);
+            }
             Item::Cut => {
                 out.extend([GS, b'V', 66, opt.feed_before_cut]);
             }
@@ -277,6 +303,17 @@ mod tests {
         let start = line.find("Producto").unwrap();
         assert_eq!(line[start..].chars().count(), 48);
         assert!(line.ends_with("$1.00"));
+    }
+
+    #[test]
+    fn imagen_en_franjas() {
+        // 16 x 200 puntos a 2 mm (16 puntos): dos franjas, de 128 y 72 filas.
+        let t = Ticket::new().image(16, vec![0xF0; 400], 2.0);
+        let b = encode(&t, &EscPosOptions::default()).unwrap();
+        let cab = |rows| [GS, b'v', b'0', 0, 2, 0, rows, 0, 0xF0, 0xF0];
+        assert!(b.windows(10).any(|w| w == cab(128)));
+        assert!(b.windows(10).any(|w| w == cab(72)));
+        assert_eq!(b.iter().filter(|x| **x == 0xF0).count(), 400);
     }
 
     #[test]

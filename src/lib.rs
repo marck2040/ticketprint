@@ -27,6 +27,7 @@ use serde::{Deserialize, Serialize};
 mod doc;
 mod error;
 pub mod escpos;
+mod image;
 pub mod layout;
 pub mod qr;
 #[cfg(windows)]

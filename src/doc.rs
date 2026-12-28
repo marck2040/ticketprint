@@ -145,7 +145,8 @@ fn align_center() -> Align {
     Align::Center
 }
 
-/// Un elemento del ticket. En JSON lleva `"type"`: `text`, `row`, `separator`, `feed`, `qr` o `cut`.
+/// Un elemento del ticket. En JSON lleva `"type"`: `text`, `row`, `separator`, `feed`, `qr`,
+/// `image` o `cut`.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 #[non_exhaustive]
@@ -188,6 +189,21 @@ pub enum Item {
         /// Corrección de errores.
         #[serde(default)]
         ecc: Ecc,
+        /// Alineación (por defecto centrado).
+        #[serde(default = "align_center")]
+        align: Align,
+    },
+    /// Imagen de un bit por punto, por ejemplo un logo. El alto sale de la proporción de la imagen.
+    #[serde(rename_all = "camelCase")]
+    Image {
+        /// Ancho de la imagen en puntos. Cada fila ocupa `width_px / 8` bytes, redondeado hacia arriba.
+        width_px: u32,
+        /// Filas de arriba abajo; el bit más alto de cada byte es el punto de la izquierda y 1 es negro.
+        /// En JSON va en base64.
+        #[serde(with = "crate::image::base64_bits")]
+        bits: Vec<u8>,
+        /// Ancho impreso en mm. Conviene que `width_px` sea `width_mm` por los puntos por mm (8 a 203 DPI).
+        width_mm: f32,
         /// Alineación (por defecto centrado).
         #[serde(default = "align_center")]
         align: Align,
@@ -290,6 +306,15 @@ impl Ticket {
             size_mm,
             ecc,
             align,
+        })
+    }
+    /// Agrega una imagen centrada de un bit por punto (ver [`Item::Image`]).
+    pub fn image(self, width_px: u32, bits: impl Into<Vec<u8>>, width_mm: f32) -> Self {
+        self.push(Item::Image {
+            width_px,
+            bits: bits.into(),
+            width_mm,
+            align: Align::Center,
         })
     }
     /// Pide corte de papel al final.
