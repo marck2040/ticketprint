@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.2.0 (sin publicar)
+## 0.2.0 (2026-12-29)
 
 - Nuevo elemento `Item::Image` (`{ "type": "image" }` en JSON): imagen de un bit por punto, por ejemplo un logo,
   en GDI y en ESC/POS (`GS v 0`). El crate no abre PNG ni JPG: recibe los bits ya convertidos.

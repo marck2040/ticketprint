@@ -90,6 +90,23 @@ async fn imprimir_ticket(impresora: String, ticket: ticketprint::Ticket) -> Resu
 
 Imprimir bloquea mientras el spooler recibe el trabajo, por eso conviene `spawn_blocking`.
 
+## Imágenes (logos)
+
+Desde la 0.2, un ticket puede llevar imágenes de un bit por punto, en GDI y en ESC/POS. El crate no abre
+PNG ni JPG: recibe los bits ya convertidos, fila por fila, con `ceil(ancho / 8)` bytes por fila; el bit más
+alto es el punto de la izquierda y 1 es negro. El alto sale de la proporción de la imagen.
+
+```rust
+use ticketprint::Ticket;
+
+// Cuadro negro de 160 x 80 puntos, impreso a 20 mm de ancho (8 puntos por mm a 203 DPI).
+let bits = vec![0xFF_u8; 160 / 8 * 80];
+let ticket = Ticket::new().image(160, bits, 20.0);
+```
+
+En JSON los bits van en base64:
+`{ "type": "image", "widthPx": 160, "bits": "…", "widthMm": 20, "align": "center" }`.
+
 ## Cómo evita los cortes
 
 1. Mide el ticket en un contexto de información (`CreateICW`) de la impresora.
